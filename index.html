@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forma — Generative Art &amp; Pattern Studio</title>
+  <meta name="description" content="A deterministic generative art &amp; pattern studio in pure HTML, CSS, and JavaScript with real-time vector SVG and high-res PNG export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141413'/%3E%3Cpath d='M8 24 A16 16 0 0 1 24 8 L24 24 Z' fill='%23D94E28'/%3E%3Ccircle cx='12' cy='12' r='3.5' fill='%23F6F4EF'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Forma</span>
+        <span class="brand-sub">Generative Pattern Studio</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn ghost" id="shareBtn" type="button" title="Copy shareable link">Copy Link</button>
+        <button class="btn ghost" id="saveFavBtn" type="button" title="Save snapshot (S)">Save Snapshot</button>
+        <button class="btn ghost" id="exportSvgBtn" type="button" title="Download vector SVG">Export SVG</button>
+        <button class="btn primary" id="exportPngBtn" type="button" title="Download high-res PNG (E)">Export PNG</button>
+        <button class="btn icon-only" id="themeToggle" type="button" title="Toggle UI theme (T)" aria-label="Toggle UI theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Control Rail -->
+      <aside class="controls-rail" aria-label="Artwork controls">
+        <section class="control-block">
+          <p class="eyebrow">01 / Engine</p>
+          <div class="segmented" id="enginePicker" role="group" aria-label="Pattern engine">
+            <button class="seg-btn is-active" data-engine="bauhaus" type="button">Bauhaus</button>
+            <button class="seg-btn" data-engine="flow" type="button">Flow Field</button>
+            <button class="seg-btn" data-engine="ridges" type="button">Ridges</button>
+            <button class="seg-btn" data-engine="harmonic" type="button">Harmonic</button>
+          </div>
+        </section>
+
+        <section class="control-block">
+          <div class="row-between">
+            <label for="seedInput" class="eyebrow">02 / Seed</label>
+            <button class="mini-btn" id="randomizeBtn" type="button" title="Randomize seed (R)">Randomize ↻</button>
+          </div>
+          <div class="seed-row">
+            <input type="text" id="seedInput" class="seed-input" maxlength="24" value="FORMA-042" aria-label="Artwork seed" />
+            <button class="mini-btn" id="stepSeedBtn" type="button" title="Next seed">+1</button>
+          </div>
+        </section>
+
+        <section class="control-block">
+          <div class="row-between">
+            <span class="eyebrow">03 / Palette</span>
+            <button class="mini-btn" id="invertPaletteBtn" type="button">Invert BG</button>
+          </div>
+          <div class="palette-grid" id="paletteGrid" role="group" aria-label="Color palette"></div>
+        </section>
+
+        <section class="control-block sliders-block">
+          <p class="eyebrow">04 / Parameters</p>
+
+          <label class="slider-item">
+            <span class="slider-head">
+              <span id="densityLabel">Density</span>
+              <span class="slider-val" id="densityVal">6</span>
+            </span>
+            <input type="range" id="densitySlider" min="2" max="16" step="1" value="6" />
+          </label>
+
+          <label class="slider-item">
+            <span class="slider-head">
+              <span id="complexityLabel">Variation</span>
+              <span class="slider-val" id="complexityVal">55%</span>
+            </span>
+            <input type="range" id="complexitySlider" min="5" max="100" step="1" value="55" />
+          </label>
+
+          <label class="slider-item">
+            <span class="slider-head">
+              <span id="strokeLabel">Stroke / Detail</span>
+              <span class="slider-val" id="strokeVal">3</span>
+            </span>
+            <input type="range" id="strokeSlider" min="1" max="12" step="1" value="3" />
+          </label>
+
+          <label class="slider-item">
+            <span class="slider-head">
+              <span>Margin</span>
+              <span class="slider-val" id="marginVal">6%</span>
+            </span>
+            <input type="range" id="marginSlider" min="0" max="18" step="1" value="6" />
+          </label>
+        </section>
+
+        <section class="control-block">
+          <p class="eyebrow">05 / Frame &amp; Symmetry</p>
+          <div class="split-selects">
+            <div>
+              <span class="field-caption">Symmetry</span>
+              <div class="pill-row" id="symmetryPicker">
+                <button class="pill-btn is-active" data-sym="none" type="button">None</button>
+                <button class="pill-btn" data-sym="mirror" type="button">Mirror</button>
+                <button class="pill-btn" data-sym="quad" type="button">4-Way</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-caption">Aspect</span>
+              <div class="pill-row" id="aspectPicker">
+                <button class="pill-btn is-active" data-aspect="1:1" type="button">1:1</button>
+                <button class="pill-btn" data-aspect="4:5" type="button">4:5</button>
+                <button class="pill-btn" data-aspect="16:9" type="button">16:9</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Gallery Canvas Stage -->
+      <section class="gallery-stage" aria-label="Live artwork preview">
+        <div class="canvas-mat" id="canvasMat">
+          <canvas id="artCanvas" width="1080" height="1080"></canvas>
+        </div>
+
+        <div class="stage-caption">
+          <div class="caption-left">
+            <span class="caption-title" id="captionTitle">Bauhaus — FORMA-042</span>
+            <span class="caption-meta" id="captionMeta">1080 × 1080 px · Vector Ready</span>
+          </div>
+          <div class="caption-right">
+            <span><kbd>R</kbd> Randomize</span>
+            <span><kbd>S</kbd> Save</span>
+            <span><kbd>E</kbd> PNG</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Saved Snapshots Strip -->
+    <section class="snapshots-bar" aria-label="Saved snapshots">
+      <div class="snapshots-head">
+        <span class="eyebrow">Saved Snapshots</span>
+        <button class="mini-btn" id="clearFavsBtn" type="button" hidden>Clear All</button>
+      </div>
+      <div class="snapshots-list" id="snapshotsList">
+        <p class="empty-snapshots" id="emptySnapshots">Click <strong>Save Snapshot</strong> or press <kbd>S</kbd> to bookmark a variation while exploring.</p>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
